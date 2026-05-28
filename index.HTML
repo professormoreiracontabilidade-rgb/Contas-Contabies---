@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz - Balanço Patrimonial</title>
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        font-family: Arial, Helvetica, sans-serif;
+        background: linear-gradient(160deg, #061733, #0b2a5b);
+        color: #ffffff;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 14px;
+    }
+
+    .app {
+        width: 100%;
+        max-width: 430px;
+        min-height: 92vh;
+        background: #0a1f44;
+        border-radius: 24px;
+        padding: 18px;
+        box-shadow: 0 0 25px rgba(0,0,0,0.35);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        border: 2px solid #2f80ed;
+    }
+
+    .topo {
+        text-align: center;
+        margin-bottom: 10px;
+    }
+
+    .topo h1 {
+        margin: 8px 0 4px;
+        font-size: 25px;
+        color: #ffffff;
+        line-height: 1.2;
+    }
+
+    .topo p {
+        margin: 4px 0;
+        color: #b9d6ff;
+        font-size: 15px;
+    }
+
+    .info {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        margin: 12px 0;
+    }
+
+    .info div {
+        flex: 1;
+        background: #12366d;
+        border: 1px solid #2f80ed;
+        border-radius: 14px;
+        padding: 9px 6px;
+        text-align: center;
+        font-weight: bold;
+        font-size: 14px;
+    }
+
+    .card {
+        background: #ffffff;
+        color: #0a1f44;
+        border-radius: 20px;
+        padding: 18px;
+        margin: 10px 0;
+        min-height: 480px;
+        display: none;
+        animation: aparecer .25s ease-in-out;
+    }
+
+    .card.active {
+        display: block;
+    }
+
+    @keyframes aparecer {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .banca {
+        background: #e9f2ff;
+        color: #08346b;
+        padding: 10px;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: bold;
+        margin-bottom: 12px;
+        border-left: 6px solid #2f80ed;
+    }
+
+    .questao {
+        font-size: 18px;
+        line-height: 1.45;
+        font-weight: bold;
+        margin-bottom: 16px;
+        white-space: pre-line;
+    }
+
+    .alternativa {
+        display: block;
+        width: 100%;
+        margin: 9px 0;
+        padding: 13px;
+        border-radius: 14px;
+        border: 2px solid #c8dcff;
+        background: #f5f9ff;
+        color: #0a1f44;
+        font-size: 16px;
+        text-align: left;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .alternativa:hover {
+        background: #dcecff;
+        border-color: #2f80ed;
+    }
+
+    .alternativa.selecionada {
+        background: #2f80ed;
+        color: white;
+        border-color: #0a1f44;
+        font-weight: bold;
+    }
+
+    .resultado-final {
+        text-align: center;
+        font-size: 19px;
+        line-height: 1.5;
+    }
+
+    .resultado-final h2 {
+        color: #0a1f44;
+        font-size: 27px;
+    }
+
+    .botoes {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: 12px;
+    }
+
+    button.nav {
+        flex: 1;
+        border: none;
+        border-radius: 15px;
+        padding: 14px 8px;
+        background: #2f80ed;
+        color: white;
+        font-size: 18px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    button.nav:hover {
+        background: #1c63b8;
+    }
+
+    button.reset {
+        background: #ffb703;
+        color: #08213f;
+    }
+
+    button.whatsapp {
+        width: 100%;
+        margin-top: 14px;
+        border: none;
+        border-radius: 15px;
+        padding: 15px;
+        background: #25D366;
+        color: white;
+        font-size: 18px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    .rodape {
+        margin-top: 12px;
+        text-align: center;
+        font-size: 13px;
+        color: #cfe3ff;
+        line-height: 1.4;
+    }
+
+    .aviso {
+        font-size: 14px;
+        background: #fff3cd;
+        color: #664d03;
+        padding: 10px;
+        border-radius: 12px;
+        margin-top: 12px;
+    }
+</style>
+</head>
+<body>
+
+<div class="app">
+    <div>
+        <div class="topo">
+            <h1>📘 Quiz de Contabilidade</h1>
+            <p>Balanço Patrimonial • Ativo • Passivo • Contas</p>
+        </div>
+
+        <div class="info">
+            <div>⏱️ Tempo<br><span id="tempo">00:00</span></div>
+            <div>📍 Questão<br><span id="contador">1/10</span></div>
+            <div>✅ Score<br><span id="scoreTopo">0</span></div>
+        </div>
+
+        <div id="quiz"></div>
+    </div>
+
+    <div>
+        <div class="botoes">
+            <button class="nav" onclick="voltar()">⬅️ Voltar</button>
+            <button class="nav reset" onclick="reiniciar()">🔄 Reiniciar</button>
+            <button class="nav" onclick="avancar()">Avançar ➡️</button>
+        </div>
+
+        <div class="rodape">
+            Curso de Contabilidade Professor Moreira<br>
+            WhatsApp: 61 98532-3574
+        </div>
+    </div>
+</div>
+
+<script>
+const telefoneProfessor = "5561985323574";
+
+const questoes = [
+    {
+        banca: "FGV - ADTND (AMAZUL)/AMAZUL/Auditor/2026",
+        pergunta: "1) No âmbito da Contabilidade, as contas a receber representam direitos que a entidade possui em relação a terceiros, decorrentes de transações cujo recebimento ocorrerá futuramente. Esses direitos podem surgir, por exemplo, de vendas a prazo, de valores depositados em instituições financeiras ou de outros contratos que asseguram o recebimento de recursos. Considerando o conceito de contas a receber, assinale a opção que apresenta corretamente um exemplo dessa categoria contábil.",
+        alternativas: {
+            A: "Equipamentos adquiridos para uso operacional da empresa.",
+            B: "Duplicatas emitidas em razão de vendas a prazo realizadas pela entidade.",
+            C: "Obrigações assumidas pela empresa com fornecedores de mercadorias.",
+            D: "Gastos antecipados relacionados a seguros contratados para exercícios futuros.",
+            E: "Investimentos mantidos para obtenção de controle societário em outras empresas."
+        },
+        gabarito: "B"
+    },
+    {
+        banca: "FGV - ADTND (AMAZUL)/AMAZUL/Contador/2026",
+        pergunta: "2) Assinale a opção que indica uma conta de natureza credora, que é incluída no ativo, no Balanço Patrimonial de uma entidade.",
+        alternativas: {
+            A: "Ações em tesouraria.",
+            B: "Despesa de depreciação.",
+            C: "Reserva para contingências.",
+            D: "Provisão para contingências.",
+            E: "Ajuste a valor presente de um recebível."
+        },
+        gabarito: "E"
+    },
+    {
+        banca: "FGV - Of Inv Pol (PC PI)/PC PI/2026",
+        pergunta: "3) Na elaboração de um laudo relacionado à situação financeira de uma entidade em 31/12/2024, foi constatado que as suas obrigações com terceiros eram de R$ 30.000 e que estas deveriam ser pagas em até 9 meses. Em relação ao Balanço Patrimonial da entidade, tinha saldo de R$ 30.000 o grupo denominado:",
+        alternativas: {
+            A: "Ativo circulante.",
+            B: "Passivo circulante.",
+            C: "Patrimônio líquido.",
+            D: "Ativo não circulante.",
+            E: "Passivo não circulante."
+        },
+        gabarito: "B"
+    },
+    {
+        banca: "IESES - Cont (SCGÁS)/SCGÁS/2026",
+        pergunta: `4) Analise as afirmativas abaixo quanto à classificação do ativo como circulante e assinale V (verdadeiro) ou F (falsa):
+
+( ) Espera-se que seja realizado, ou pretende-se que seja vendido ou consumido no decurso normal do ciclo operacional da entidade.
+
+( ) Está mantido essencialmente com o propósito de ser negociado.
+
+( ) Espera-se que seja realizado até doze meses após a data do balanço.
+
+( ) Deve ser subdividido em realizável a longo prazo, investimentos, imobilizado e intangível.`,
+        alternativas: {
+            A: "F, F, V, V.",
+            B: "V, V, F, F.",
+            C: "V, V, V, V.",
+            D: "V, V, V, F."
+        },
+        gabarito: "D"
+    },
+    {
+        banca: "FGV - TDTND/AMAZUL/Técnico em Contabilidade/2026",
+        pergunta: "5) Em 31/12/2025, uma sociedade empresária apresentou, em seu Balanço Patrimonial, passivo não circulante de R$45.000. Isso significa que a sociedade empresária deverá liquidar esse passivo:",
+        alternativas: {
+            A: "No ano de 2026.",
+            B: "No ano de 2027.",
+            C: "Em qualquer data após 31/12/2026.",
+            D: "Em qualquer data após 31/12/2027.",
+            E: "Não é possível determinar a data de liquidação através da classificação contábil."
+        },
+        gabarito: "C"
+    },
+    {
+        banca: "FGV - TDTND/AMAZUL/Técnico em Contabilidade/2026",
+        pergunta: "6) Assinale a opção que indica duas contas do ativo que podem ser classificadas como circulante ou realizável a longo prazo, de acordo com a expectativa do prazo de realização.",
+        alternativas: {
+            A: "Clientes e estoques.",
+            B: "Clientes e fornecedores.",
+            C: "Fornecedores e impostos a pagar.",
+            D: "Estoques e depreciação acumulada.",
+            E: "Computadores e depreciação acumulada."
+        },
+        gabarito: "A"
+    },
+    {
+        banca: "FGV - TDTND/AMAZUL/Técnico em Contabilidade/2026",
+        pergunta: "7) Em 01/10/2025, uma sociedade empresária aplicou R$40.000 em um fundo de investimento, cujo prazo de resgate é de 5 anos. No Balanço Patrimonial, a contrapartida da diminuição no caixa deve ser reconhecida no seguinte grupo:",
+        alternativas: {
+            A: "Investimentos.",
+            B: "Ativo circulante.",
+            C: "Passivo circulante.",
+            D: "Passivo não circulante.",
+            E: "Ativo realizável a longo prazo."
+        },
+        gabarito: "E"
+    },
+    {
+        banca: "FAFIPA - Cont (COMESP)/COMESP/2026",
+        pergunta: "8) Dentre as contas-contábeis elencadas a seguir, assinale aquela que NÃO faz parte do Ativo de uma entidade comercial de capital aberto.",
+        alternativas: {
+            A: "Aluguéis pagos antecipadamente.",
+            B: "Ajustes de avaliação patrimonial.",
+            C: "Empréstimos a coligadas.",
+            D: "Ajuste a valor presente de créditos a receber.",
+            E: "Ajuste de redução ao valor recuperável de ativo intangível."
+        },
+        gabarito: "B"
+    },
+    {
+        banca: "CEV URCA - FTrib (Pref Assaré)/Pref Assaré/2026",
+        pergunta: "9) O Balanço Patrimonial é uma das principais demonstrações financeiras exigidas pela legislação societária e pública. Considerando sua finalidade, assinale a alternativa correta.",
+        alternativas: {
+            A: "Evidencia a situação patrimonial em determinada data.",
+            B: "Demonstra o fluxo de caixa da entidade.",
+            C: "Evidencia o resultado do exercício.",
+            D: "Demonstra as variações patrimoniais ocorridas no período.",
+            E: "Evidencia a execução orçamentária."
+        },
+        gabarito: "A"
+    },
+    {
+        banca: "FGV - ACE (TCE RR)/TCE RR/Ciências Contábeis/2025",
+        pergunta: "10) Das contas a seguir, a que pode ser classificada como ativo circulante ou realizável a longo prazo, dependendo do prazo de realização é:",
+        alternativas: {
+            A: "Disponibilidades.",
+            B: "Ativo contingente.",
+            C: "Estoques.",
+            D: "Receita antecipada.",
+            E: "Adiantamento a diretores."
+        },
+        gabarito: "C"
+    }
+];
+
+let indiceAtual = 0;
+let respostas = {};
+let segundos = 0;
+let timer;
+
+function iniciarTimer() {
+    timer = setInterval(() => {
+        segundos++;
+        let min = String(Math.floor(segundos / 60)).padStart(2, '0');
+        let seg = String(segundos % 60).padStart(2, '0');
+        document.getElementById("tempo").innerText = `${min}:${seg}`;
+    }, 1000);
+}
+
+function montarQuiz() {
+    const quiz = document.getElementById("quiz");
+    quiz.innerHTML = "";
+
+    questoes.forEach((q, index) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        if (index === 0) card.classList.add("active");
+
+        let alternativasHTML = "";
+        for (let letra in q.alternativas) {
+            alternativasHTML += `
+                <button class="alternativa" onclick="responder(${index}, '${letra}', this)">
+                    <strong>${letra})</strong> ${q.alternativas[letra]}
+                </button>
+            `;
+        }
+
+        card.innerHTML = `
+            <div class="banca">${q.banca}</div>
+            <div class="questao">${q.pergunta}</div>
+            ${alternativasHTML}
+        `;
+
+        quiz.appendChild(card);
+    });
+}
+
+function responder(index, letra, botao) {
+    respostas[index] = letra;
+
+    const card = document.querySelectorAll(".card")[index];
+    const botoes = card.querySelectorAll(".alternativa");
+    botoes.forEach(b => b.classList.remove("selecionada"));
+    botao.classList.add("selecionada");
+
+    atualizarScoreTopo();
+}
+
+function atualizarTela() {
+    const cards = document.querySelectorAll(".card");
+    cards.forEach(c => c.classList.remove("active"));
+
+    if (indiceAtual < questoes.length) {
+        cards[indiceAtual].classList.add("active");
+        document.getElementById("contador").innerText = `${indiceAtual + 1}/10`;
+    } else {
+        mostrarResultado();
+    }
+}
+
+function avancar() {
+    if (indiceAtual < questoes.length) {
+        indiceAtual++;
+        atualizarTela();
+    }
+}
+
+function voltar() {
+    if (indiceAtual > 0) {
+        indiceAtual--;
+        atualizarTela();
+    }
+}
+
+function calcularResultado() {
+    let acertos = 0;
+    let erros = 0;
+    let emBranco = 0;
+
+    questoes.forEach((q, i) => {
+        if (!respostas[i]) {
+            emBranco++;
+        } else if (respostas[i] === q.gabarito) {
+            acertos++;
+        } else {
+            erros++;
+        }
+    });
+
+    return { acertos, erros, emBranco };
+}
+
+function atualizarScoreTopo() {
+    const r = calcularResultado();
+    document.getElementById("scoreTopo").innerText = r.acertos;
+}
+
+function mostrarResultado() {
+    clearInterval(timer);
+    const quiz = document.getElementById("quiz");
+    const r = calcularResultado();
+
+    quiz.innerHTML = `
+        <div class="card active resultado-final">
+            <h2>🎯 Resultado Final</h2>
+            <p><strong>✅ Acertos:</strong> ${r.acertos}</p>
+            <p><strong>❌ Erros:</strong> ${r.erros}</p>
+            <p><strong>⚠️ Em branco:</strong> ${r.emBranco}</p>
+            <p><strong>⏱️ Tempo total:</strong> ${document.getElementById("tempo").innerText}</p>
+
+            <div class="aviso">
+                Clique no botão abaixo para enviar o resultado para o WhatsApp do Professor Moreira.
+            </div>
+
+            <button class="whatsapp" onclick="enviarWhatsApp()">📲 Enviar resultado pelo WhatsApp</button>
+        </div>
+    `;
+
+    document.getElementById("contador").innerText = "Final";
+    document.getElementById("scoreTopo").innerText = r.acertos;
+}
+
+function enviarWhatsApp() {
+    const r = calcularResultado();
+    let mensagem = `Olá, Professor Moreira!%0A%0A`;
+    mensagem += `Segue meu resultado no Quiz de Contabilidade:%0A`;
+    mensagem += `✅ Acertos: ${r.acertos}%0A`;
+    mensagem += `❌ Erros: ${r.erros}%0A`;
+    mensagem += `⚠️ Em branco: ${r.emBranco}%0A`;
+    mensagem += `⏱️ Tempo: ${document.getElementById("tempo").innerText}%0A%0A`;
+
+    questoes.forEach((q, i) => {
+        let resp = respostas[i] ? respostas[i] : "Em branco";
+        mensagem += `Questão ${i + 1}: Resposta ${resp} | Gabarito ${q.gabarito}%0A`;
+    });
+
+    window.open(`https://wa.me/${telefoneProfessor}?text=${mensagem}`, "_blank");
+}
+
+function reiniciar() {
+    clearInterval(timer);
+    indiceAtual = 0;
+    respostas = {};
+    segundos = 0;
+    document.getElementById("tempo").innerText = "00:00";
+    document.getElementById("scoreTopo").innerText = "0";
+    montarQuiz();
+    atualizarTela();
+    iniciarTimer();
+}
+
+montarQuiz();
+iniciarTimer();
+</script>
+
+</body>
+</html>
